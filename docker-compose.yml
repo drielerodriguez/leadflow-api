@@ -1,0 +1,18 @@
+
+services:
+  api:
+    build: .
+    container_name: leadflow-api
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      DATABASE_PATH: /app/data/leadflow.db
+      LOG_LEVEL: info
+    volumes:
+      - leadflow_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  leadflow_data:

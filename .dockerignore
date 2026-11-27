@@ -1,0 +1,10 @@
+node_modules
+.git
+.github
+.env
+coverage
+data
+tests
+docs
+k6
+*.log
