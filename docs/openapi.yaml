@@ -1,0 +1,156 @@
+
+openapi: 3.1.0
+
+info:
+  title: LeadFlow API
+  version: 1.0.0
+  description: API de gerenciamento e qualificacao de leads comerciais.
+
+servers:
+  - url: http://localhost:3000
+
+paths:
+  /health:
+    get:
+      summary: Verificar a saude da API
+      responses:
+        '200':
+          description: API funcionando
+
+  /leads:
+    get:
+      summary: Listar todos os leads
+      responses:
+        '200':
+          description: Lista de leads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Lead'
+
+    post:
+      summary: Cadastrar um novo lead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeadInput'
+      responses:
+        '201':
+          description: Lead cadastrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lead'
+        '400':
+          description: Dados invalidos
+
+  /leads/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+
+    get:
+      summary: Consultar um lead
+      responses:
+        '200':
+          description: Lead encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lead'
+        '404':
+          description: Lead nao encontrado
+
+    patch:
+      summary: Atualizar o status do lead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - novo
+                    - em_qualificacao
+                    - qualificado
+                    - descartado
+      responses:
+        '200':
+          description: Lead atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lead'
+        '400':
+          description: Status invalido
+        '404':
+          description: Lead nao encontrado
+
+    delete:
+      summary: Excluir um lead
+      responses:
+        '204':
+          description: Lead excluido
+        '404':
+          description: Lead nao encontrado
+
+  /metrics:
+    get:
+      summary: Consultar metricas da API
+      responses:
+        '200':
+          description: Metricas no formato Prometheus
+          content:
+            text/plain:
+              schema:
+                type: string
+
+components:
+  schemas:
+    LeadInput:
+      type: object
+      required:
+        - name
+        - company
+        - email
+      properties:
+        name:
+          type: string
+        company:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type:
+            - string
+            - 'null'
+
+    Lead:
+      allOf:
+        - $ref: '#/components/schemas/LeadInput'
+        - type: object
+          properties:
+            id:
+              type: integer
+            status:
+              type: string
+              enum:
+                - novo
+                - em_qualificacao
+                - qualificado
+                - descartado
+            created_at:
+              type: string
